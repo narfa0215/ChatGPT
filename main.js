@@ -1,6 +1,20 @@
 const { app, BrowserWindow, session } = require('electron');
 
-app.whenReady().then(async () => {
+const gotTheLock = app.requestSingleInstanceLock();
+
+if (!gotTheLock) {
+    app.quit();
+} else {
+    app.on('second-instance', async () => {
+        await createWindow();
+    });
+
+    app.whenReady().then(async () => {
+        await createWindow();
+    });
+}
+
+async function createWindow() {
 
     // 设置代理
     await session.defaultSession.setProxy({
@@ -12,9 +26,8 @@ app.whenReady().then(async () => {
         height: 800,
         icon: __dirname + '/assets/icon.ico',
         webPreferences: {
-            webSecurity: false  // 👈 只关闭这一项
         }
     });
 
     await win.loadURL('https://chatgpt.com');
-});
+}
